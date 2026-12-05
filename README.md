@@ -10,7 +10,7 @@ SPA (React など) を、S3 + CloudFront (OAC) で配信するための CloudFor
 
 ```
 ブラウザ → CloudFront (HTTPS, 独自ドメイン) → OAC (SigV4 署名) → S3 バケット (非公開)
-                 └─ アクセスログ → ログ用 S3 バケット (90 日で削除)
+                 └─ アクセスログ → ログ用 S3 バケット (既定 1500 日で削除)
 ```
 
 - S3 バケットは非公開で、このディストリビューションからのアクセスだけをバケットポリシーで許可する。
@@ -25,6 +25,7 @@ SPA (React など) を、S3 + CloudFront (OAC) で配信するための CloudFor
 | `AppName` | `app1` | バケット名 (`bucket-<AppName>-<AccountId>-<Region>`、ログ用は `bucket-<AppName>-logs-<AccountId>-<Region>`)、OAC 名、Distribution の Name タグに使う。小文字・数字・ハイフンで 3〜20 文字 (バケット名にアカウント ID とリージョン名も含めるため)。 |
 | `AcmCertificateArn` | (サンプルの ARN) | CloudFront 用の ACM 証明書。スタックのリージョンに関わらず、**us-east-1** で発行したものだけが使える (CloudFront の仕様)。空にすると `*.cloudfront.net` の証明書を使う。 |
 | `DistributionCNAME` | `app1.example.com` | 独自ドメイン (Alias)。空にすると Alias なし。値を指定する場合は、その名前を含む証明書が必要。 |
+| `LogBucketExpirationInDays` | `1500` | ログ用バケットのアクセスログを、作成から何日後に削除するか (S3 ライフサイクル)。1 以上の整数。 |
 
 既定値の `AcmCertificateArn` と `DistributionCNAME` はサンプルなので、環境に合わせて必ず変更する。
 
