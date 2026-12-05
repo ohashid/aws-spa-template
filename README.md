@@ -22,7 +22,7 @@ SPA (React など) を、S3 + CloudFront (OAC) で配信するための CloudFor
 
 | パラメータ | 既定値 | 説明 |
 |---|---|---|
-| `AppName` | `app1` | バケット名 (`bucket-<AppName>-<AccountId>`、ログ用は末尾に `-logs`)、OAC 名、Distribution の Name タグに使う。小文字・数字・ハイフンで 3〜32 文字。 |
+| `AppName` | `app1` | バケット名 (`bucket-<AppName>-<AccountId>-<Region>`、ログ用は `bucket-<AppName>-logs-<AccountId>-<Region>`)、OAC 名、Distribution の Name タグに使う。小文字・数字・ハイフンで 3〜20 文字 (バケット名にアカウント ID とリージョン名も含めるため)。 |
 | `AcmCertificateArn` | (サンプルの ARN) | CloudFront 用の ACM 証明書。スタックのリージョンに関わらず、**us-east-1** で発行したものだけが使える (CloudFront の仕様)。空にすると `*.cloudfront.net` の証明書を使う。 |
 | `DistributionCNAME` | `app1.example.com` | 独自ドメイン (Alias)。空にすると Alias なし。値を指定する場合は、その名前を含む証明書が必要。 |
 
@@ -135,8 +135,8 @@ export AWS_DEFAULT_REGION=ap-northeast-1   # スタックを作成したリー�
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 APP_NAME=app1
 
-empty_bucket "bucket-${APP_NAME}-${ACCOUNT_ID}"
-empty_bucket "bucket-${APP_NAME}-${ACCOUNT_ID}-logs"
+empty_bucket "bucket-${APP_NAME}-${ACCOUNT_ID}-${AWS_DEFAULT_REGION}"
+empty_bucket "bucket-${APP_NAME}-logs-${ACCOUNT_ID}-${AWS_DEFAULT_REGION}"
 
 aws cloudformation delete-stack --stack-name spa-app1
 aws cloudformation wait stack-delete-complete --stack-name spa-app1
